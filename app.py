@@ -1,4 +1,5 @@
 from flask import Flask, render_template_string, request, redirect, url_for
+from grades import calculate_average, get_highest_grade, is_valid_grade, get_status
 
 app = Flask(__name__)
 
