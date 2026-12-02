@@ -1,4 +1,4 @@
-from flask import Flask, render_template_string, request
+from flask import Flask, render_template_string, request, redirect, url_for
 
 app = Flask(__name__)
 
@@ -33,13 +33,18 @@ def index():
                     <td>{{ student['id'] }}</td>
                     <td>{{ student['name'] }}</td>
                     <td>{{ student['grade'] }}</td>
-                    <td><a href="/delete/{{ student['id'] }}">Delete</a></td>
+                    <td><a href="{{ url_for('delete_student', id=student['id']) }}">Delete</a></td>
                 </tr>
                 {% endfor %}
             </table>
+            <p>Average Grade: {{ average_grade }}</p>
+            <p>Highest Grade: {{ highest_grade }}</p>
+            <p>Number of Students: {{ count_students }}</p>
+            <p>Passed Students: {{ passed_students }}</p>
+            <p>Failed Students: {{ failed_students }}</p>
         </body>
         </html>
-    ''')
+    ''', average_grade=calculate_average(students), highest_grade=get_highest_grade(students), count_students=len(students), passed_students=sum(1 for student in students if get_status(student['grade']) == 'Passed'), failed_students=sum(1 for student in students if get_status(student['grade']) == 'Failed'))
 
 @app.route('/', methods=['POST'])
 def add_student():
@@ -52,28 +57,13 @@ def add_student():
         students.append({'id': len(students) + 1, 'name': name, 'grade': grade})
     except ValueError as e:
         return f"Error: {e}"
-    return redirect('/')
-
-@app.route('/average_grade')
-def average_grade():
-    if not students:
-        return "No students registered."
-    total_grade = sum(student['grade'] for student in students)
-    average_grade = total_grade / len(students)
-    return f"Average Grade: {average_grade:.2f}"
-
-@app.route('/highest_grade')
-def highest_grade():
-    if not students:
-        return "No students registered."
-    highest_grade = max(student['grade'] for student in students)
-    return f"Highest Grade: {highest_grade}"
+    return redirect(url_for('index'))
 
 @app.route('/delete/<int:id>')
 def delete_student(id):
     global students
     students = [student for student in students if student['id'] != id]
-    return redirect('/')
+    return redirect(url_for('index'))
 
 @app.route('/count_students')
 def count_students():
