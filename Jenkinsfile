@@ -23,7 +23,7 @@ pipeline {
                         pip install --no-cache-dir pytest &&
                         python -m py_compile app.py grades.py test_grades.py &&
                         python -m pytest -v -p no:cacheprovider &&
-                        python -c "from app import app; assert app.test_client().get(\"/\").status_code == 200"
+                        python -c "from app import app; assert app.test_client().get(chr(47)).status_code == 200"
                     '
                 '''
             }
